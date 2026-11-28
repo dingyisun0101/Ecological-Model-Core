@@ -45,6 +45,9 @@ fn balanced_uniform_has_the_minimum_possible_count_spread() {
     assert_eq!(first.counts().iter().sum::<usize>(), 35);
     assert_eq!(first.counts().iter().max().unwrap(), &5);
     assert_eq!(first.counts().iter().min().unwrap(), &4);
+    // 35 = 8 * 4 + 3: the three extra sites go to the earliest taxa, as before
+    // apportionment moved to PiP.
+    assert_eq!(first.counts(), &[5, 5, 5, 4, 4, 4, 4, 4]);
     assert_eq!(first.frequencies().iter().sum::<f64>(), 1.0);
 }
 

@@ -4,8 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use physics_in_parallel::prelude::basic::{
-    ResolvedRng, RngMethod, SquareLattice, SquareLatticeGeometry, SquareLatticeGeometryError,
-    SquareLatticeInitMethod,
+    CountPlacementError, ResolvedRng, RngMethod, SquareLattice, SquareLatticeGeometry,
+    SquareLatticeGeometryError, SquareLatticeInitMethod, counts_from_frequencies,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -184,7 +184,7 @@ impl InitialStateRecipe {
                 rng,
             } => (distribution, rng, None, Some(seed_radius), true),
             Self::BalancedUniform { rng } => {
-                let values = balanced_uniform_values(lattice.num_sites(), num_taxa);
+                let values = balanced_uniform_values(lattice.num_sites(), num_taxa)?;
                 let space = CategoricalSpace::new(
                     lattice,
                     SquareLatticeInitMethod::ShuffledValues { values, rng },
@@ -663,18 +663,29 @@ fn count_taxa(space: &CategoricalSpace, num_taxa: usize) -> Result<TaxonCounts, 
     Ok(counts)
 }
 
-fn balanced_uniform_values(num_sites: usize, num_taxa: usize) -> Vec<usize> {
-    let per_taxon = num_sites / num_taxa;
-    let remainder = num_sites % num_taxa;
+/// Expands the minimum-variance uniform taxon counts into an unshuffled site list.
+///
+/// Delegates apportionment to PiP's largest-remainder
+/// [`counts_from_frequencies`] with equal weights: every taxon receives
+/// `num_sites / num_taxa` sites and the first `num_sites % num_taxa` taxa one
+/// more, because PiP breaks equal remainders toward the earlier entry. The
+/// caller shuffles the returned values. Allocates one `num_sites` vector.
+///
+/// # Errors
+///
+/// Returns [`InitialStateError::Apportionment`] when PiP rejects the total,
+/// which only happens above 2^53 sites.
+fn balanced_uniform_values(
+    num_sites: usize,
+    num_taxa: usize,
+) -> Result<Vec<usize>, InitialStateError> {
+    let counts = counts_from_frequencies(&vec![1.0; num_taxa], num_sites)?;
     let mut values = Vec::with_capacity(num_sites);
-    for taxon in 0..num_taxa {
-        values.extend(std::iter::repeat_n(
-            taxon,
-            per_taxon + usize::from(taxon < remainder),
-        ));
+    for (taxon, count) in counts.into_iter().enumerate() {
+        values.extend(std::iter::repeat_n(taxon, count));
     }
     debug_assert_eq!(values.len(), num_sites);
-    values
+    Ok(values)
 }
 
 fn validate_seed(
@@ -768,6 +779,9 @@ pub enum InitialStateError {
     },
     #[error("path must not be empty")]
     EmptyPath,
+    /// PiP could not apportion uniform taxon counts over the lattice.
+    #[error(transparent)]
+    Apportionment(#[from] CountPlacementError),
     #[error("initial-state format `{actual}` is unsupported")]
     UnsupportedFormat { actual: String },
     #[error("initial state declares {actual} taxa, expected {expected}")]

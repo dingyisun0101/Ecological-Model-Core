@@ -1,6 +1,29 @@
 # Ecological State Toolkit dependency migrations
 
-## Current dependency patch: 0.15.1
+## Current release: 0.16.0
+
+Toolkit 0.16.0 is a breaking dependency generation: it consumes published
+Workflow 0.17.1 and PiP 4.2.0-alpha. Models exchanging `StateSchemaProvider`
+values or PiP lattice types must update their Workflow, PiP and toolkit
+dependencies together. Ecological schemas, initial-state and interaction v2
+artifact formats, terminal products, and scientific algorithms are unchanged.
+
+Following the PiP generalization review, the toolkit's private uniform
+apportionment was replaced by PiP's `counts_from_frequencies`. It yields the same
+counts (largest remainders, ties to earlier taxa); the shuffle that places them
+still uses PiP's `ShuffledValues` lattice initialization, so balanced-uniform
+lattices are unchanged for a given seed.
+
+### Validation
+
+- `cargo fmt --all -- --check`;
+- `cargo test --locked --all-targets`: all 32 Rust tests passed;
+- `cargo test --locked --doc`: four passed, one illustrative fragment ignored;
+- `cargo clippy --locked --all-targets -- -D warnings`;
+- `RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps`;
+- `cargo publish --dry-run --locked`.
+
+## Previous dependency patch: 0.15.1
 
 Toolkit 0.15.1 consumes published Workflow 0.16.1, whose converter preflight
 accepts compatible Python 0.6.x releases. The current companion is published
