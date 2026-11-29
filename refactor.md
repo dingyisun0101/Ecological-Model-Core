@@ -1,6 +1,18 @@
 # Ecological State Toolkit dependency migrations
 
-## Current release: 0.16.0
+## Current release: 0.17.0
+
+Toolkit 0.17.0 is a breaking dependency generation for Workflow 0.18.1, which
+consolidates Workflow's runtime, protocol, client, tools and Python bridge in
+one `scientific-workflow` package and moves progress persistence off model
+stepping. The toolkit uses only the neutral `StateSchemaProvider`; its schemas,
+artifact formats, algorithms and the exact PiP 4.2.0-alpha pin are unchanged.
+
+Validation: formatting; all 32 Rust tests; four doctests (one illustrative
+fragment ignored); Clippy and rustdoc with warnings denied; dependency tree with
+one Workflow 0.18.1; `cargo publish --dry-run --locked`.
+
+## Previous release: 0.16.0
 
 Toolkit 0.16.0 is a breaking dependency generation: it consumes published
 Workflow 0.17.1 and PiP 4.2.0-alpha. Models exchanging `StateSchemaProvider`
