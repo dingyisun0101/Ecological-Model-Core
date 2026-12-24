@@ -1,6 +1,20 @@
 # Ecological State Toolkit dependency migrations
 
-## Current release: 0.17.0
+## Current release 0.18.0
+
+Update both the toolkit and Workflow when exchanging `StateSchemaProvider`.
+Workflow 0.20.1 exposes the provider through its runtime feature. The model
+can select its own adapter. Use `StateSimulation` and a schema 3 study
+for a native state-backed simulation. The embedded schema, provider ID,
+ecological formats, algorithms and exact PiP 4.2.0-alpha pin stay unchanged.
+
+On Rust 1.97, all 32 Rust tests and four doctests passed. One illustrative
+trait fragment is ignored. Formatting, Clippy and rustdoc passed with
+warnings denied. The dependency tree contained one Workflow 0.20.1 and
+one PiP 4.2.0-alpha. Workflow resolved the embedded provider. A comparison
+against the 0.17.0 tag found identical schema bytes.
+
+## Previous release 0.17.0
 
 Toolkit 0.17.0 is a breaking dependency generation for Workflow 0.18.1, which
 consolidates Workflow's runtime, protocol, client, tools and Python bridge in

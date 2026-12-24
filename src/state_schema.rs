@@ -9,11 +9,10 @@ pub const ECOLOGICAL_STATE_SCHEMA_ID: &str = "ecological-state-toolkit.ecologica
 ///
 /// The JSON is embedded in this crate, making Ecological State Toolkit its sole
 /// owner. This function performs no filesystem IO or parsing. A downstream
-/// execution unit returns the descriptor from
-/// `ExecutionUnit::standard_state_schema`; Workflow validates and caches it
+/// state-backed simulation returns the descriptor from
+/// `StateSimulation::standard_state_schema`; Workflow validates and caches it
 /// during Study preflight.
-/// The returned descriptor is a Workflow 0.16 type; receiving models must use
-/// that same dependency generation.
+/// Use the same Workflow 0.20 dependency in the receiving model.
 pub const fn ecological_state_schema() -> StateSchemaProvider {
     StateSchemaProvider::new(
         ECOLOGICAL_STATE_SCHEMA_ID,

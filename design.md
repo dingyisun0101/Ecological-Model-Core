@@ -11,7 +11,9 @@ The repository owns neutral ecological inputs, products, state schemas, and
 trajectory observation. Models and studies own execution, recording policy,
 and application orchestration.
 
-The 0.17.0 toolkit consumes published Workflow 0.18.1 and PiP 4.2.0-alpha.
+The 0.18.0 toolkit consumes published Workflow 0.20.1 and PiP 4.2.0-alpha.
+It requests the runtime feature for the shared schema type. Applications
+select their own numerical adapters and registration macros.
 Workflow descriptors must come from the same dependency generation as the
 receiving model. Ecological schemas, artifact formats, and algorithms retain
 their existing scientific meaning. Balanced-uniform counts are apportioned by
@@ -193,7 +195,7 @@ selects recordings and streams through Workflow's supported dependencies and
 readers, then uses downstream scientific analysis for ecological interpretation,
 joining, and comparison.
 
-Workflow 0.16 produces NPY v3 and requires current v2 receipts for completed-task
+Workflow 0.20 produces NPY v3 and requires current v4 receipts for completed-task
 reuse. Raw recording formats remain 7 and 8. Historical result interpretation
 and explicit NPY v2/v3 compatibility belong to downstream analysis packages;
 the toolkit does not reconstruct or certify historical Workflow results.

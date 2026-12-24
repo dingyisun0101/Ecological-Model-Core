@@ -254,7 +254,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "ecological-state-toolkit"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "nalgebra",
  "physics_in_parallel",
@@ -1437,9 +1437,9 @@ dependencies = [
 
 [[package]]
 name = "scientific-workflow"
-version = "0.18.1"
+version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f1e2d2ee8d788aac99af79f71b5ce4bce89aac8364565899b4a7d12033d71b1"
+checksum = "54d6d92bf708c88d79bb80d6bcea50a8de532a0164ecfff10f20bb1b1e317235"
 dependencies = [
  "erased-serde",
  "fs4",
@@ -1447,23 +1447,11 @@ dependencies = [
  "libc",
  "rayon",
  "reqwest",
- "scientific-workflow-macros",
  "serde",
  "serde_json",
  "sha2",
  "thiserror",
  "time",
-]
-
-[[package]]
-name = "scientific-workflow-macros"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a755a88c36164343f0ae42d1bb62e60d6e6d6d054b3d6e7f4325b3b74178f34f"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.10",
 ]
 
 [[package]]
@@ -1554,9 +1542,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.2"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b0e5c7d67bc53f435386b2130fdc900488c5703770f6d8a4633060e34288a27"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures",

@@ -1,39 +1,20 @@
 # Ecological State Toolkit
 
-> **Breaking 0.17.0 update:** adopts published Workflow 0.18.1, whose single
-> `scientific-workflow` package replaces the former protocol/client crates and
-> coordinates Python 0.7.2. Downstream crates exchanging Workflow types must use
-> the same 0.18 instance. PiP stays exactly 4.2.0-alpha; ecological schemas,
-> artifact formats and algorithms are unchanged.
+Toolkit 0.18.0 uses the Workflow 0.20 state schema provider. This changes
+the Rust type shared with applications. The ecological schema identity,
+embedded document, artifact formats, algorithms and PiP 4.2.0-alpha pin
+stay the same. For earlier releases see the [migration record](https://github.com/dingyisun0101/Ecological-Model-Core/blob/v0.18.0/refactor.md).
 
-> **Breaking 0.16.0 update:** adopts published Workflow 0.17.1 and PiP
-> 4.2.0-alpha. Downstream crates exchanging Workflow or PiP types must migrate
-> together; no compatibility aliases bridge the generations. Ecological schemas,
-> artifact formats and the random and seeded initial-state algorithms are
-> unchanged. Balanced-uniform counts are now apportioned by PiP, with the same
-> counts; their shuffle is unchanged.
+Use Workflow 0.20.1 or a compatible 0.20 patch in the receiving model.
+The toolkit requests only the Workflow runtime. The application selects
+the native or staged adapter. For Python analysis use Python 3.14+ and the
+[Workflow 0.8.0 companion](https://github.com/dingyisun0101/Scientific-Workflow/releases/tag/v0.20.0).
+The Rust toolkit has no Python installation step.
 
-> **Breaking 0.12 update:** `ecological-model-core` is superseded by the
-> `ecological-state-toolkit` crate and `ecological_state_toolkit` Rust
-> import. There are no compatibility aliases. The ecological schema provider
-> identity is now `ecological-state-toolkit.ecological-state.v1`.
-
-Downstream crates exchanging Workflow types must also use Workflow 0.18;
-0.17.x types are not interchangeable. Workflow 0.18 runs studies headless or
-with a detachable dashboard, as selected in each study's `runtime.json`.
-Reading and constructing ecological state without executing a Workflow study
-needs no terminal.
-
-Applications using Workflow's `$npy` phase require Python 3.14+ and the
-coordinated Workflow Python 0.7.2 companion in their active environment. Cargo
-does not install Python. Raw recordings retain formats 7 and 8; downstream
-analysis owns historical-result interpretation.
-This Rust toolkit has no Python companion or recording converter.
-
-An end-to-end, model-neutral Rust package for ecological state construction,
-validation, schema provision, and trajectory products. It deliberately
-contains no simulation engine or Workflow task: each downstream model and study
-remains independently runtime-integrated.
+Use the toolkit to construct and validate ecological states, provide their
+schemas and record trajectory products. Each downstream model and study
+owns its simulation and Workflow integration. Choose the dashboard or
+headless execution through the study's `runtime.json`.
 
 The public modules are:
 
@@ -93,8 +74,8 @@ not construct a GLV- or Simulator-specific state around it.
 
 ```toml
 [dependencies]
-ecological-state-toolkit = "0.17.0"
-scientific-workflow = "0.18.1"
+ecological-state-toolkit = "0.18.0"
+scientific-workflow = "0.20.1"
 physics_in_parallel = "=4.2.0-alpha"
 ```
 
@@ -103,7 +84,7 @@ initial-state, interaction, trajectory, or terminal-product semantics. A model
 that needs only one small local calculation may be clearer without the extra
 dependency.
 
-When used with Scientific Workflow 0.18.1, put recipes and other resolved
+For a state-backed simulation in Workflow 0.20.1, put recipes and other resolved
 scientific values in the model's custom `Constants` type. The registered model
 still directly owns its Workflow `SystemState`; Ecological State Toolkit owns
 only the standard layout supplied to that state, not the model, observation
@@ -113,14 +94,15 @@ plan, recording destination, or runtime.
 
 Ecological State Toolkit is the sole source of
 `schemas/ecological_state.json`. A receiving model does not vendor or load
-another copy. It forwards the provider from its Workflow execution-unit
-implementation:
+another copy. A native state-backed simulation forwards the
+provider through its registered implementation.
 
 ```rust,ignore
 use ecological_state_toolkit::state_schema::ecological_state_schema;
 use scientific_workflow::prelude::*;
 
-impl ExecutionUnit for EcologicalUnit {
+#[scientific_workflow::simulation("ecology")]
+impl StateSimulation for EcologicalUnit {
     type Constants = EcologicalConstants;
 
     fn standard_state_schema() -> Option<scientific_workflow::state::StateSchemaProvider> {
@@ -131,7 +113,7 @@ impl ExecutionUnit for EcologicalUnit {
 }
 ```
 
-The model's `study.json` task can then omit `state`, and `paths.states` can be
+In study schema 3, the `simulation` task can then omit `state`, and `paths.states` can be
 absent when no project-owned schema is needed. Study validates the embedded
 document once, passes the resulting `SystemStateSchema` directly to the unit,
 and records `ecological-state-toolkit.ecological-state.v1` as state provenance.
